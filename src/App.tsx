@@ -8,6 +8,8 @@ import {
 import * as XLSX from "xlsx";
 import categoriesData from "./mkpCategories.json";
 import egyptCategoryPaths from "./egyptCategoryPaths.json";
+import jordanCategories from "./jordanCategories.json";
+import kenyaCategories from "./kenyaCategories.json";
 
 type Category = {
   path: string; productType: string; vertical: string;
@@ -15,17 +17,8 @@ type Category = {
   template?: string; unmatched?: boolean;
 };
 const CATEGORIES = categoriesData as unknown as Category[];
-const COUNTRIES = ["UAE", "KSA", "Egypt"] as const;
+const COUNTRIES = ["UAE", "KSA", "Egypt", "Jordan", "Kenya"] as const;
 type Country = (typeof COUNTRIES)[number];
-
-function parseEgyptPath(path: string): Category {
-  const segments = path.split("_");
-  const [prefix, l1, l2, l3, l4] = segments;
-  if (segments.length !== 5 || prefix !== "Mkt" || !l1 || !l2 || !l3 || !l4) {
-    throw new Error(`Invalid Egypt category path: ${path}`);
-  }
-  return { path, productType: l4, template: "", vertical: l2, l1, l2, l3, l4 };
-}
 
 type ColId = "productType" | "l1" | "l2" | "l3" | "l4" | "path" | "template";
 interface ColDef { id: ColId; label: string; width: number; mono?: boolean; }
@@ -117,10 +110,12 @@ export default function App() {
 
   useEffect(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(layout)); } catch { /* ignore */ } }, [layout]);
 
-  const categories = useMemo(
-    () => country === "Egypt" ? (egyptCategoryPaths as string[]).map(parseEgyptPath) : CATEGORIES,
-    [country],
-  );
+  const categories = useMemo(() => {
+    if (country === "Egypt") return egyptCategoryPaths as unknown as Category[];
+    if (country === "Jordan") return jordanCategories as unknown as Category[];
+    if (country === "Kenya") return kenyaCategories as unknown as Category[];
+    return CATEGORIES;
+  }, [country]);
   const searchFields = layout.searchFields.length ? layout.searchFields : SEARCH_FIELDS_ALL;
 
   const verticals = useMemo(() => {
