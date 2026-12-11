@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "npm run build && wrangler dev",
     "clean": "rm -rf dist server.js",
+    "data": "node scripts/convert-country-taxonomies.cjs",
     "lint": "tsc --noEmit",
     "deploy": "npm run build && wrangler deploy"
   },
